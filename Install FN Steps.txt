@@ -1,0 +1,156 @@
+Prerequisites 
+==========================
+1- Prepare Ad And DB
+==========================
+1- AD 
+DC01 
+EJAECM
+ejaecm.local
+192.168.9.22
+CN=p8admin p8admin,OU=FN_Users,DC=ejaecm,DC=local
+CN=p8bind p8bind,OU=FN_Users,DC=ejaecm,DC=local
+==========
+2- DB
+
+192.168.9.43 	
+ora19c.ejafilenet.com ora19c
+ORCL
+FN570GCD/FN570gcd
+FN570OS/FN570os
+FN570OS1/FN570os1
+FN570OS2/FN570os2
+
+to create the required schemas use sql scripts in ./preparation folder 
+
+==========================
+2- prepare the env.
+==========================
+Preparing a client
+==================
+https://www.ibm.com/docs/en/filenet-p8-platform/5.7.0?topic=cluster-preparing-client-connect
+Table 1. Client-side requirements step by step : 
+==========================
+since we are using Kubernetes on docker desktop ,
+
+make sure the that Docker is installed updated and Kubernetes enabled 
+
+Table 2. Script requirements
+==========================
+ Python	Python 3.9 and above. For more information 
+install python
+
+https://www.python.org/downloads/windows/
+Download
+
+Go to:
+https://www.python.org/downloads/windows/
+
+Click:
+
+Download Python 3.13.12
+
+Choose:
+
+Windows installer (64-bit)
+
+Java™™ version (FNCM prerequisites script only)
+
+==========================
+
+Downloading the ibm-fncm-containers repository
+https://www.ibm.com/docs/en/filenet-p8-platform/5.7.0?topic=cluster-downloading-fncm-containers-repositor
+
+the repo : https://github.com/ibm-ecm/ibm-fncm-containers
+==========================
+
+
+kubectl create namespace fn-57
+
+kubectl config set-context --current --namespace=fn-57
+
+kubectl config view --minify | findstr namespace
+
+
+cd ./container-samples/scripts
+cd D:\IBM FileNet containerized\ibm-fncm-containers-5.7.0\scripts
+================================================================================================
+Procedure
+===============
+
+Open a terminal or command prompt and log in to the target cluster as the <cluster-admin> user.
+Navigate to the directory where the ibm-fncm-containers repository was downloaded:
+cd ./ibm-fncm-containers/scripts
+cd D:\IBM FileNet containerized\ibm-fncm-containers-5.7.0\scripts
+================================
+Run the following command to install the necessary Python packages from the requirements.txt file:
+python3 -m pip install -r requirements.txt
+================================
+Run the operator deployment script.
+Interactive:
+python3 deployoperator.py
+================================
+Run the script in the "gather" mode.
+Gather mode (new):
+For a new deployment, running the gather command without any options requests all information. To run the gather command for a new deployment:
+Run the prerequisite script with the gather command.
+python3 prerequisites.py gather
+
+Follow the prompts and supply the required information.
+update toml file with required values 
+================================
+then 
+Run the prerequisites script with the generate command.
+python3 prerequisites.py generate 
+
+If any value is missing from the property file, the script exits and gives a summary of the elements that need to be filled out. Follow the supplied remediation steps to correctly fill out the property files.
+
+When the script is successful, you can find all the generated artifacts in the generatedFolder in your working directory. The generated artifacts include files that define:
+Database SQL Templates
+Kubernetes secrets with SSL certificates
+Kubernetes secrets with sensitive configuration data
+Custom Resource YAML (FNCMCluster)
+
+================================
+python3 prerequisites.py validate 
+Review and validate the generated files and artifacts.
+(Option 1)If your deployment is part of an online cluster, you can use the prerequisites script to validate your settings and apply the generated files to your cluster.
+You can validate the following for the OCP cluster:
+whether storage classes exist.
+whether PVCs can be created with the provided storage classes and are Read Write Many (RWX).
+whether all supplied user and groups exist in configured LDAPs.
+Database and LDAP server reachability.
+Database and LDAP SSL cipher suite.
+Database and LDAP connection over non-SSL or SSL.
+Latency ranges for database and LDAP connections.
+OIDC token check.
+SCIM server connection test.
+User and group search test.
+Note: Validation for FIPS deployments, require FIPS enabled nodes to pass.
+Run the prerequisites script with the validate command.
+python3 prerequisites.py validate
+
+When all validation passes, the script can apply the files to the cluster. If validation fails, go back and edit your property files to fix the issue. If the issue is resolved, make sure that you regenerate your files and repeat step 5.
+
+To apply the generated artifacts manually, see Applying the custom resource.
+note :: test ldap bind user fail but even proceed with applying the secret and resources it works 
+after the validate it ask to apply secret and resources Yes for Both 
+
+
+================================
+
+PS D:\IBM FileNet containerized\ibm-fncm-containers-5.7.0\scripts> kubectl get pods -w
+NAME                                           READY   STATUS    RESTARTS      AGE
+fncmdeploy-cmis-deploy-5c69b89dd9-8dkfj        1/1     Running   0             21m
+fncmdeploy-cpe-deploy-7c5c9d89d7-whr7b         1/1     Running   0             26m
+fncmdeploy-graphql-deploy-777bdd5bc7-8vwqn     1/1     Running   0             18m
+fncmdeploy-ier-deploy-6cd45fbf96-fjdb6         1/1     Running   0             6m39s
+fncmdeploy-navigator-deploy-69b78d98d9-7pgqf   1/1     Running   0             13m
+ibm-fncm-operator-6dbc57bfd-qtq7n              1/1     Running   1 (47m ago)   15h
+
+
+kubectl port-forward svc/fncmdeploy-cpe-svc 9443:9443
+
+
+================================
+
+

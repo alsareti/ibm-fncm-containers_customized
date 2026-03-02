@@ -1,0 +1,63 @@
+apiVersion: fncm.ibm.com/v1
+kind: FNCMCluster
+metadata:
+  name: filenet-full
+  namespace: fn-57
+spec:
+  # Pull secret for IBM Entitled Registry
+  imagePullSecrets:
+    - name: ibm-entitlement-key
+
+  # Components to deploy
+  components:
+    - CPE
+    - Navigator
+    - GraphQL
+    - CMIS
+    - IER
+
+  # Resource tuning for high-spec laptop
+  resources:
+    default:
+      limits:
+        cpu: "16"
+        memory: "48Gi"
+      requests:
+        cpu: "8"
+        memory: "24Gi"
+
+  # FileNet domain configuration
+  domain:
+    name: FN570
+    description: "FileNet Domain for local Kubernetes deployment"
+    objectStores:
+      - name: FN570OS
+        description: "Primary Object Store"
+        dbConnection:
+          host: ora19c.ejafilenet.com
+          port: 1521
+          sid: ORCL
+          username: FN570OS
+          passwordSecret: fn570os-pwd  # We'll create a Kubernetes secret for password
+        storageType: "Oracle"
+
+  # LDAP / Active Directory configuration
+  ldap:
+    url: ldap://192.168.9.22:389
+    baseDN: "DC=ejaecm,DC=local"
+    bindDN: "CN=p8bind,OU=FN_Users,DC=ejaecm,DC=local"
+    bindPasswordSecret: p8bind-pwd  # We'll create a Kubernetes secret for this password
+    userFilter: "(CN=p8admin)"
+    groupFilter: "(objectClass=group)"
+    domainName: "EJAECM"
+
+  # Administrator account
+  admin:
+    username: p8admin
+    passwordSecret: p8admin-pwd  # We'll create a Kubernetes secret for this password
+
+  # Optional: CMIS and IER specific configs (can expand later if needed)
+  cmis:
+    enabled: true
+  ier:
+    enabled: true

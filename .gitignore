@@ -1,0 +1,7 @@
+generatedFolder/
+*.log
+*.secret
+*.key
+*.crt
+*.toml
+__pycache__/
